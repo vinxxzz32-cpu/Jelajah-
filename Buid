@@ -1,0 +1,24 @@
+name: Build APK
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -oq Jelajah.zip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: gradle -p Jelajah assembleDebug
+      - name: Terbitkan APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp Jelajah/app/build/outputs/apk/debug/app-debug.apk Jelajah.apk
+          gh release create "build-${{ github.run_number }}" Jelajah.apk --title "Jelajah ${{ github.run_number }}" --notes "APK siap pasang"
